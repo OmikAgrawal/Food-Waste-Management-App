@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Locale;
+import java.util.Optional;
 
 @Service
 public class AuthService {
@@ -79,6 +80,14 @@ public class AuthService {
             throw new ForbiddenException("This action requires the " + requiredRole + " role");
         }
         return user;
+    }
+
+    public Optional<User> findSignedIn(HttpSession session) {
+        Object id = session.getAttribute(USER_ID);
+        if (!(id instanceof Long userId)) {
+            return Optional.empty();
+        }
+        return userRepository.findById(userId);
     }
 
     public User requireSignedIn(HttpSession session) {

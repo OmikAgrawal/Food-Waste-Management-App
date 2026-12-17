@@ -2,146 +2,401 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>FoodShare | Sign in</title>
-    <style>
-        * { box-sizing: border-box; }
-        body { margin: 0; color: #20342a; background: #f3f8f4; font: 16px/1.5 system-ui, sans-serif; }
-        header { padding: 24px max(24px, calc((100% - 900px) / 2)); color: white; background: #18794e; }
-        header h1 { margin: 0; }
-        header p { margin: 4px 0 0; color: #e2f2e8; }
-        main { width: min(900px, calc(100% - 32px)); margin: 32px auto; }
-        .forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; }
-        section { padding: 24px; border: 1px solid #e0e9e2; border-radius: 12px; background: white; box-shadow: 0 3px 14px #183d2810; }
-        h2 { margin: 0 0 16px; }
-        form { display: grid; gap: 13px; }
-        label { display: grid; gap: 5px; font-weight: 600; }
-        input, select { width: 100%; padding: 10px; border: 1px solid #ccd8cf; border-radius: 7px; font: inherit; }
-        button { padding: 11px 15px; border: 0; border-radius: 8px; color: white; background: #18794e; font: inherit; font-weight: 650; cursor: pointer; }
-        button:hover { background: #11613e; }
-        .password-field { position: relative; }
-        .password-field input { padding-right: 44px; }
-        .password-toggle { position: absolute; top: 50%; right: 4px; display: grid; padding: 6px; color: #52665a; background: transparent; transform: translateY(-50%); }
-        .password-toggle:hover { background: #edf4ef; }
-        .password-toggle svg { display: block; width: 20px; height: 20px; }
-        .password-toggle svg[hidden] { display: none; }
-        .message { min-height: 24px; margin: 14px 0 0; color: #11613e; }
-        .error { color: #b42318; }
-        @media (max-width: 600px) { header { padding: 20px; } section { padding: 18px; } }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodShare | Homepage</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header>
-    <h1>FoodShare</h1>
-    <p>Rescue good food. Share it with your community.</p>
-</header>
-<main>
-    <div class="forms">
-        <section>
-            <h2>Log in</h2>
-            <form id="login-form">
-                <label>Email<input name="email" type="email" autocomplete="username" required></label>
-                <label>Password
-                    <span class="password-field">
-                        <input name="password" type="password" autocomplete="current-password" required>
-                        <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="m3 3 18 18"></path><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.5 15.5 0 0 1-3.2 4.1"></path><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.1-.8"></path></svg>
-                        </button>
-                    </span>
-                </label>
-                <button>Log in</button>
-            </form>
-        </section>
-        <section>
-            <h2>Create account</h2>
-            <form id="register-form">
-                <label>Your name<input name="name" autocomplete="name" required></label>
-                <label>Email<input name="email" type="email" autocomplete="email" required></label>
-                <label>Password
-                    <span class="password-field">
-                        <input name="password" type="password" autocomplete="new-password" required>
-                        <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="m3 3 18 18"></path><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.5 15.5 0 0 1-3.2 4.1"></path><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.1-.8"></path></svg>
-                        </button>
-                    </span>
-                </label>
-                <label>Role<select name="role" required><option value="DONOR">Donor</option><option value="NGO">NGO</option></select></label>
-                <label>Phone<input name="phone" type="tel" autocomplete="tel" required></label>
-                <label>Address<input name="address" autocomplete="street-address" required></label>
-                <button>Create account</button>
-            </form>
-        </section>
+
+<header class="site-header" id="home">
+    <div class="container navbar">
+        <a class="brand" href="#home" aria-label="FoodShare Home">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 21c-4.5-3.2-7-6.6-7-10.4A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 7 3.6c0 3.8-2.5 7.2-7 10.4Z" fill="rgba(255,255,255,0.22)"/>
+                    <path d="M12 15V7"/>
+                    <path d="M12 10c1.8-1.8 4-2 5.5-1.5"/>
+                    <path d="M12 12c-1.8-1.8-4-2-5.5-1.5"/>
+                </svg>
+            </span>
+            <span class="brand-text">
+                <span class="brand-name">FoodShare</span>
+                <span class="brand-tagline">Rescue good food. Share it with your community.</span>
+            </span>
+        </a>
+
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M4 7h16M4 12h16M4 17h16"/>
+            </svg>
+        </button>
+
+        <ul class="nav-links" id="nav-links">
+            <li><a href="#home" class="active">Home</a></li>
+            <li><a href="#available-donations">Available Donations</a></li>
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="#impact-statistics">Impact Statistics</a></li>
+            <li><a href="#ngo-network">Our NGO Network</a></li>
+            <li><a href="#about-us">About Us</a></li>
+        </ul>
+
+        <div class="nav-actions" id="nav-auth-guest">
+            <button class="btn btn-nav-outline" type="button" data-open-auth="login">Sign In</button>
+            <button class="btn btn-nav-solid" type="button" data-open-auth="register">Register / Join</button>
+        </div>
+
+        <div class="nav-actions" id="nav-auth-user" hidden>
+            <span class="user-pill">
+                <span id="nav-user-name">User</span>
+                <span class="user-pill-role" id="nav-user-role">DONOR</span>
+            </span>
+            <a class="btn btn-nav-solid" id="nav-dashboard-link" href="donor-dashboard.html">Dashboard</a>
+            <button class="btn btn-nav-outline" id="nav-logout-btn" type="button">Log Out</button>
+        </div>
     </div>
-    <p id="message" class="message" aria-live="polite"></p>
+</header>
+
+<main>
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container hero-grid">
+            <div class="hero-copy">
+                <div class="hero-badge">
+                    <span aria-hidden="true">🌱</span>
+                    <span>LNCT-HCL MINI HACKATHON 2026 &bull; PROBLEM STATEMENT 4</span>
+                </div>
+                <h1 class="hero-title">Rescue Surplus Food.<br>Feed Your Community.</h1>
+                <p class="hero-subtitle">
+                    Connecting restaurants, hotels, hostels, and caterers with local NGOs to rescue fresh surplus food in real-time, fight hunger, and eliminate waste.
+                </p>
+                <div class="hero-ctas">
+                    <button class="btn btn-primary" id="hero-donor-cta" type="button">Post Surplus Food (Donors)</button>
+                    <a class="btn btn-outline" id="hero-ngo-cta" href="#available-donations">Browse Available Food (NGOs)</a>
+                </div>
+                <p class="hero-note">
+                    Are you a food donor or registered NGO?
+                    <button class="hero-note-link" type="button" data-open-auth="register">Get started in minutes.</button>
+                </p>
+            </div>
+
+            <div class="hero-visual">
+                <div class="hero-card">
+                    <img src="images/hero-rescue-van.png" alt="Chef and volunteers loading surplus meals into the FoodShare Rescue NGO delivery van">
+                    <div class="hero-live-pill">
+                        <span class="pulse-dot" aria-hidden="true"></span>
+                        <span>Real-time NGO pickup network</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dynamic Impact Statistics Bar -->
+    <section class="stats-section" id="impact-statistics" aria-label="Impact Statistics">
+        <div class="container">
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 7h12l1.5 13h-15L6 7Z"/>
+                            <path d="M9 7V5a3 3 0 0 1 6 0v2"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <strong class="stat-value" id="stat-total-kg">14,250 kg</strong>
+                        <span class="stat-label">Total Food Donated</span>
+                    </div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 11h18a9 9 0 0 1-18 0Z"/>
+                            <path d="M8 21h8"/>
+                            <path d="M9 7c0-1.5 1-2 1-3"/>
+                            <path d="M14 7c0-1.5 1-2 1-3"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <strong class="stat-value" id="stat-meals">35,600+ Meals</strong>
+                        <span class="stat-label">Rescued &amp; Shared</span>
+                    </div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <strong class="stat-value" id="stat-ngos">52 Active NGOs</strong>
+                        <span class="stat-label">Registered Partners</span>
+                    </div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="m9 12 2 2 4-4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <strong class="stat-value" id="stat-rate">94% Collection Rate</strong>
+                        <span class="stat-label">Fast Request-to-Pickup</span>
+                    </div>
+                </div>
+            </div>
+            <div class="stats-meta" id="stats-meta">Syncing live platform metrics...</div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="section-block" id="how-it-works">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">How It Works</h2>
+                    <p class="section-subtitle">Connecting food donors and NGOs in 3 simple steps</p>
+                </div>
+            </div>
+
+            <div class="steps-grid">
+                <article class="step-card">
+                    <div class="step-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+                            <path d="m3.3 7 8.7 5 8.7-5"/>
+                            <path d="M12 22V12"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="step-title">1. Donors Post Surplus</h3>
+                        <p class="step-desc">Restaurants, hotels &amp; caterers list food details, quantity, pickup location, and expiry.</p>
+                    </div>
+                </article>
+
+                <article class="step-card">
+                    <div class="step-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="3" width="16" height="18" rx="2"/>
+                            <path d="M8 7h8M8 11h5"/>
+                            <circle cx="15" cy="15" r="2.5"/>
+                            <path d="m17 17 2 2"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="step-title">2. NGOs Browse &amp; Request</h3>
+                        <p class="step-desc">Verified local NGOs view available listings and instantly request pickup.</p>
+                    </div>
+                </article>
+
+                <article class="step-card">
+                    <div class="step-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M10 17h4V5H2v12h3"/>
+                            <path d="M14 8h4l4 4v5h-3"/>
+                            <circle cx="7.5" cy="17.5" r="2.5"/>
+                            <circle cx="17.5" cy="17.5" r="2.5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="step-title">3. Fast Pickup &amp; Handover</h3>
+                        <p class="step-desc">Donors approve requests, NGO collects the surplus, and food reaches those in need.</p>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Live Available Donations Feed -->
+    <section class="section-block" id="available-donations">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">Live Available Donations Near You</h2>
+                    <p class="section-subtitle">Fresh surplus food available for immediate NGO pickup &mdash; expired listings are automatically excluded</p>
+                </div>
+
+                <div class="feed-controls">
+                    <button class="filter-chip active" type="button" data-filter="ALL">All</button>
+                    <button class="filter-chip" type="button" data-filter="VEG">Vegetarian</button>
+                    <button class="filter-chip" type="button" data-filter="NON_VEG">Non-Veg</button>
+                    <button class="btn btn-soft btn-sm" id="refresh-feed-btn" type="button">Refresh</button>
+                    <span class="refresh-tag"><span class="pulse-dot" aria-hidden="true"></span>Live 15s sync</span>
+                </div>
+            </div>
+
+            <div class="donations-grid" id="donations-grid">
+                <div class="empty-state">Loading live surplus food listings...</div>
+            </div>
+
+            <div class="feed-banner" id="feed-banner" role="status" aria-live="polite"></div>
+        </div>
+    </section>
+
+    <!-- Our NGO Network -->
+    <section class="section-block" id="ngo-network">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">Our NGO Network</h2>
+                    <p class="section-subtitle">Verified local partners distributing rescued food across neighborhoods and shelters</p>
+                </div>
+                <button class="btn btn-outline btn-sm" id="join-ngo-btn" type="button">Register as an NGO Partner</button>
+            </div>
+
+            <div class="ngo-grid" id="ngo-grid">
+                <div class="empty-state">Loading registered NGO partners...</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Us -->
+    <section class="section-block" id="about-us">
+        <div class="container">
+            <div class="about-panel">
+                <div>
+                    <h2 class="section-title">About FoodShare</h2>
+                    <p class="section-subtitle" style="margin-top: 10px; line-height: 1.65;">
+                        Built for <strong>Problem Statement 4: Smart Food Waste Management &amp; Donation System</strong> at the <strong>LNCT-HCL Mini Hackathon 2026</strong>, FoodShare bridges the last-mile gap between surplus food generators and verified non-profit kitchens.
+                    </p>
+                    <p class="section-subtitle" style="margin-top: 10px; line-height: 1.65;">
+                        Every listing enforces strict expiry tracking, single-claim conflict protection, and transparent donor-to-NGO collection handovers backed by Spring Boot and MySQL.
+                    </p>
+                </div>
+
+                <div class="about-highlights">
+                    <div class="about-chip">
+                        <span aria-hidden="true">⏱️</span>
+                        <div>
+                            <strong>Expiry-Aware Listings</strong>
+                            <span>Expired donations automatically drop from live feeds while staying in impact analytics.</span>
+                        </div>
+                    </div>
+                    <div class="about-chip">
+                        <span aria-hidden="true">🔒</span>
+                        <div>
+                            <strong>Verified Role Workflows</strong>
+                            <span>Session-based Donor &amp; NGO permissions prevent duplicate claims and unauthorized edits.</span>
+                        </div>
+                    </div>
+                    <div class="about-chip">
+                        <span aria-hidden="true">📊</span>
+                        <div>
+                            <strong>End-to-End Traceability</strong>
+                            <span>Full status lifecycle from Available &rarr; Requested &rarr; Accepted &rarr; Collected.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 </main>
-<script>
-    const message = document.querySelector("#message");
-    const dashboardFor = role => role === "DONOR" ? "donor-dashboard.html" : "ngo-dashboard.html";
-    let savedUser;
-    try { savedUser = JSON.parse(localStorage.getItem("foodshareUser") || "null"); }
-    catch { localStorage.removeItem("foodshareUser"); }
-    if (savedUser && (savedUser.role === "DONOR" || savedUser.role === "NGO")) {
-        window.location.replace(dashboardFor(savedUser.role));
-    }
 
-    async function api(path, body) {
-        const response = await fetch(path, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "same-origin",
-            body: JSON.stringify(body)
-        });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(result.error || `Request failed (${response.status})`);
-        return result;
-    }
+<footer class="site-footer">
+    <div class="container footer-inner">
+        <div>
+            <strong>FoodShare</strong> &mdash; Smart Food Waste Management &amp; Donation System (LNCT-HCL Mini Hackathon 2026)
+        </div>
+        <div class="footer-links">
+            <a href="#available-donations">Available Food</a>
+            <a href="donor-dashboard.html">Donor Dashboard</a>
+            <a href="ngo-dashboard.html">NGO Dashboard</a>
+            <button type="button" data-open-auth="login">Sign In</button>
+            <button type="button" data-open-auth="register">Join FoodShare</button>
+        </div>
+    </div>
+</footer>
 
-    function values(form) {
-        return Object.fromEntries(new FormData(form).entries());
-    }
+<!-- Sign In / Register Modal -->
+<div class="modal-backdrop" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" hidden>
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <div>
+                <h2 class="modal-title" id="auth-modal-title">Welcome to FoodShare</h2>
+                <p class="modal-subtitle">Sign in or create an account to post surplus food or claim donations.</p>
+            </div>
+            <button class="modal-close" id="auth-modal-close" type="button" aria-label="Close dialog">&times;</button>
+        </div>
 
-    document.querySelectorAll(".password-toggle").forEach(button => {
-        button.addEventListener("click", () => {
-            const input = button.parentElement.querySelector("input");
-            const showingPassword = input.type === "password";
-            input.type = showingPassword ? "text" : "password";
-            button.setAttribute("aria-label", showingPassword ? "Hide password" : "Show password");
-            button.setAttribute("aria-pressed", String(showingPassword));
-            button.querySelectorAll("svg").forEach((icon, index) => {
-                icon.hidden = showingPassword ? index === 0 : index === 1;
-            });
-        });
-    });
+        <div class="modal-context-note" id="modal-context-note" hidden></div>
 
-    document.querySelector("#register-form").addEventListener("submit", async event => {
-        event.preventDefault();
-        const form = event.currentTarget;
-        try {
-            const user = await api("/api/auth/register", values(form));
-            form.reset();
-            message.textContent = `Account created successfully for ${user.name}. Log in to continue.`;
-            message.classList.remove("error");
-            document.querySelector('#login-form [name="email"]').value = user.email;
-            window.alert(`Account created successfully for ${user.name}. You can now log in.`);
-        } catch (error) {
-            message.textContent = error.message;
-            message.classList.add("error");
-        }
-    });
+        <div class="modal-tabs" role="tablist">
+            <button class="modal-tab active" id="tab-login" type="button" role="tab" aria-selected="true">Sign In</button>
+            <button class="modal-tab" id="tab-register" type="button" role="tab" aria-selected="false">Create Account</button>
+        </div>
 
-    document.querySelector("#login-form").addEventListener("submit", async event => {
-        event.preventDefault();
-        try {
-            const user = await api("/api/auth/login", values(event.currentTarget));
-            localStorage.setItem("foodshareUser", JSON.stringify(user));
-            window.location.replace(dashboardFor(user.role));
-        } catch (error) {
-            message.textContent = error.message;
-            message.classList.add("error");
-        }
-    });
-</script>
+        <form id="login-form" class="auth-form">
+            <label class="field-label">
+                Email
+                <input name="email" type="email" autocomplete="username" placeholder="you@organization.org" required>
+            </label>
+            <label class="field-label">
+                Password
+                <span class="password-field">
+                    <input name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+                    <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="m3 3 18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.5 15.5 0 0 1-3.2 4.1"/><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.1-.8"/></svg>
+                    </button>
+                </span>
+            </label>
+            <button class="btn btn-primary" type="submit">Log in</button>
+        </form>
+
+        <form id="register-form" class="auth-form" hidden>
+            <div class="form-row-2">
+                <label class="field-label">
+                    Your / Organization Name
+                    <input name="name" autocomplete="name" placeholder="Green Garden Cafe" required>
+                </label>
+                <label class="field-label">
+                    Role
+                    <select name="role" required>
+                        <option value="DONOR">Donor</option>
+                        <option value="NGO">NGO</option>
+                    </select>
+                </label>
+            </div>
+            <label class="field-label">
+                Email
+                <input name="email" type="email" autocomplete="email" placeholder="contact@organization.org" required>
+            </label>
+            <div class="form-row-2">
+                <label class="field-label">
+                    Password
+                    <span class="password-field">
+                        <input name="password" type="password" autocomplete="new-password" placeholder="Create password" required>
+                        <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="m3 3 18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.5 15.5 0 0 1-3.2 4.1"/><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.1-.8"/></svg>
+                        </button>
+                    </span>
+                </label>
+                <label class="field-label">
+                    Phone
+                    <input name="phone" type="tel" autocomplete="tel" placeholder="555-0101" required>
+                </label>
+            </div>
+            <label class="field-label">
+                Address
+                <input name="address" autocomplete="street-address" placeholder="12 Market Street" required>
+            </label>
+            <button class="btn btn-primary" type="submit">Create account</button>
+        </form>
+
+        <p id="auth-message" class="form-message" aria-live="polite"></p>
+    </div>
+</div>
+
+<script src="js/app.js"></script>
 </body>
 </html>

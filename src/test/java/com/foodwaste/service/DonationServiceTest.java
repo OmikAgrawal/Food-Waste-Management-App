@@ -12,10 +12,13 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -85,6 +88,39 @@ class DonationServiceTest {
 
         assertThrows(com.foodwaste.exception.ForbiddenException.class,
                 () -> donationService.updateStatus(1L, "ACCEPTED", 2L));
+    }
+
+    @Test
+    void globalStatisticsIncludeActiveNgosAndDonors() {
+        when(donationRepository.count()).thenReturn(3L);
+        when(donationRepository.sumAllQuantities()).thenReturn(24.5);
+        when(donationRepository.countByStatus(DonationStatus.COLLECTED)).thenReturn(1L);
+        when(donationRepository.sumQuantitiesByStatus(DonationStatus.COLLECTED)).thenReturn(4.0);
+        when(ngoRepository.count()).thenReturn(2L);
+        when(donorRepository.count()).thenReturn(2L);
+
+        var stats = donationService.getStatistics();
+
+        assertEquals(3L, stats.totalDonationsCount());
+        assertEquals(24.5, stats.totalQuantityKg());
+        assertEquals(1L, stats.collectedDonationsCount());
+        assertEquals(4.0, stats.collectedQuantityKg());
+        assertEquals(2L, stats.totalActiveNgos());
+        assertEquals(2L, stats.totalDonors());
+    }
+
+    @Test
+    void findAvailableDonationsSupportsIncludeRequestedFlag() {
+        Donation available = donation(DonationStatus.AVAILABLE);
+        when(donationRepository.findByStatusInAndExpiryTimeAfterOrderByCreatedAtDesc(
+                eq(List.of(DonationStatus.AVAILABLE)), any(LocalDateTime.class)))
+                .thenReturn(List.of(available));
+        when(donationRepository.findByStatusInAndExpiryTimeAfterOrderByCreatedAtDesc(
+                eq(List.of(DonationStatus.AVAILABLE, DonationStatus.REQUESTED)), any(LocalDateTime.class)))
+                .thenReturn(List.of(available, donation(DonationStatus.REQUESTED)));
+
+        assertEquals(1, donationService.findAvailableDonations(false).size());
+        assertEquals(2, donationService.findAvailableDonations(true).size());
     }
 
     private Donation donation(DonationStatus status) {

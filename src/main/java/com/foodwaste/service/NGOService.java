@@ -1,9 +1,13 @@
 package com.foodwaste.service;
 
 import com.foodwaste.dto.NGORequest;
+import com.foodwaste.dto.NgoSummary;
 import com.foodwaste.entity.NGO;
 import com.foodwaste.repository.NGORepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 public class NGOService {
@@ -21,5 +25,12 @@ public class NGOService {
         ngo.setEmail(request.email());
         ngo.setAddress(request.address());
         return ngoRepository.save(ngo);
+    }
+
+    @Transactional(readOnly = true)
+    public List<NgoSummary> findAllSummaries() {
+        return ngoRepository.findAll().stream()
+                .map(NgoSummary::from)
+                .toList();
     }
 }

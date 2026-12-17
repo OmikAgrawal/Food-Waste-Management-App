@@ -53,8 +53,16 @@ public class DonationService {
 
     @Transactional(readOnly = true)
     public List<DonationResponse> findAvailableDonations() {
+        return findAvailableDonations(false);
+    }
+
+    @Transactional(readOnly = true)
+    public List<DonationResponse> findAvailableDonations(boolean includeRequested) {
+        List<DonationStatus> statuses = includeRequested
+                ? List.of(DonationStatus.AVAILABLE, DonationStatus.REQUESTED)
+                : List.of(DonationStatus.AVAILABLE);
         return donationRepository
-                .findByStatusAndExpiryTimeAfterOrderByCreatedAtDesc(DonationStatus.AVAILABLE, LocalDateTime.now())
+                .findByStatusInAndExpiryTimeAfterOrderByCreatedAtDesc(statuses, LocalDateTime.now())
                 .stream()
                 .map(DonationResponse::from)
                 .toList();
@@ -136,7 +144,9 @@ public class DonationService {
                 donationRepository.count(),
                 donationRepository.sumAllQuantities(),
                 donationRepository.countByStatus(DonationStatus.COLLECTED),
-                donationRepository.sumQuantitiesByStatus(DonationStatus.COLLECTED)
+                donationRepository.sumQuantitiesByStatus(DonationStatus.COLLECTED),
+                ngoRepository.count(),
+                donorRepository.count()
         );
     }
 
@@ -146,7 +156,9 @@ public class DonationService {
                 donationRepository.countByDonor_Id(donorId),
                 donationRepository.sumQuantitiesByDonor(donorId),
                 donationRepository.countByDonor_IdAndStatus(donorId, DonationStatus.COLLECTED),
-                donationRepository.sumQuantitiesByDonorAndStatus(donorId, DonationStatus.COLLECTED)
+                donationRepository.sumQuantitiesByDonorAndStatus(donorId, DonationStatus.COLLECTED),
+                ngoRepository.count(),
+                donorRepository.count()
         );
     }
 
@@ -161,7 +173,9 @@ public class DonationService {
                 requests.size(),
                 requests.stream().mapToDouble(request -> request.getDonation().getQuantityKg()).sum(),
                 collected.size(),
-                collected.stream().mapToDouble(request -> request.getDonation().getQuantityKg()).sum()
+                collected.stream().mapToDouble(request -> request.getDonation().getQuantityKg()).sum(),
+                ngoRepository.count(),
+                donorRepository.count()
         );
     }
 

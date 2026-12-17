@@ -12,6 +12,9 @@ public interface DonationRepository extends JpaRepository<Donation, Long> {
     List<Donation> findByStatusAndExpiryTimeAfterOrderByCreatedAtDesc(
             DonationStatus status, LocalDateTime currentTime);
 
+    List<Donation> findByStatusInAndExpiryTimeAfterOrderByCreatedAtDesc(
+            List<DonationStatus> statuses, LocalDateTime currentTime);
+
     long countByStatus(DonationStatus status);
     List<Donation> findByDonor_IdOrderByCreatedAtDesc(Long donorId);
     long countByDonor_Id(Long donorId);

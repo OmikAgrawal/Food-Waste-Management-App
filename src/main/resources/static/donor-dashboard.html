@@ -58,6 +58,11 @@
         <p id="requests-message" class="message" aria-live="polite"></p>
     </section>
     <section>
+        <h2>Your donations</h2>
+        <div id="donations"></div>
+        <p id="donations-message" class="message" aria-live="polite"></p>
+    </section>
+    <section>
         <h2>Your donation stats</h2>
         <div class="stats">
             <div class="stat"><strong id="total-count">—</strong>Total donations</div>
@@ -134,7 +139,7 @@
                 `Success! ${donation.foodName} posted successfully and is available for pickup.`
             );
 
-            await loadStats();
+            await Promise.all([loadDonations(), loadStats()]);
 
         } catch (error) {
             message("post-message", error.message, true);
@@ -150,7 +155,7 @@
                 method: "PUT", body: JSON.stringify({ status })
             });
             message("requests-message", `Donation ${donationId} updated: ${status.toLowerCase()}.`);
-            await Promise.all([loadRequests(), loadStats()]);
+            await Promise.all([loadRequests(), loadDonations(), loadStats()]);
         } catch (error) { message("requests-message", error.message, true); }
     }
 
@@ -192,6 +197,28 @@
         return button;
     }
 
+    async function loadDonations() {
+        const list = document.querySelector("#donations");
+        try {
+            const donations = await api("/api/donations/mine");
+            list.replaceChildren();
+            if (!donations.length) {
+                list.innerHTML = '<p class="empty">You have not posted any donations yet.</p>';
+                return;
+            }
+            donations.forEach(donation => {
+                const row = document.createElement("article");
+                row.className = "row";
+                row.innerHTML = `<strong>${escapeHtml(donation.foodName)}</strong> · ${donation.quantityKg} kg
+                    <p>Type: ${donation.foodType.replace("_", " ")} · Status: ${donation.status}</p>
+                    <p>Pickup: ${escapeHtml(donation.pickupLocation)}</p>
+                    <p>Expires: ${new Date(donation.expiryTime).toLocaleString()} · Posted: ${new Date(donation.createdAt).toLocaleString()}</p>`;
+                list.append(row);
+            });
+            message("donations-message", "");
+        } catch (error) { message("donations-message", error.message, true); }
+    }
+
     async function loadStats() {
         try {
             const stats = await api("/api/donations/statistics");
@@ -209,6 +236,7 @@
     }
 
     loadRequests();
+    loadDonations();
     loadStats();
 </script>
 </body>

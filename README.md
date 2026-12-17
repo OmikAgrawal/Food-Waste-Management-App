@@ -1,4 +1,4 @@
-# Smart Food Waste Management & Donation System
+cd path\to\Food-Waste-Management-App# Smart Food Waste Management & Donation System
 
 A beginner-friendly Spring Boot MVP that connects food donors with NGOs. It uses a conventional **Controller → Service → Repository → Entity** structure, MySQL, and a small browser interface. It intentionally avoids security frameworks, Docker, microservices, and messaging infrastructure.
 

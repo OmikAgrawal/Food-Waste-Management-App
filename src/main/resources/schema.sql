@@ -1,3 +1,13 @@
+
+-- =====================================================
+-- FOOD WASTE MANAGEMENT SYSTEM - DATABASE SCHEMA
+-- Database: MySQL
+-- Purpose: Stores users, donors, NGOs, food donations
+--          and collection requests.
+-- =====================================================
+
+-- Stores login credentials and common user profile details.
+-- Each email address must be unique.
 CREATE TABLE IF NOT EXISTS users (
     id BIGINT NOT NULL AUTO_INCREMENT,
     name VARCHAR(150) NOT NULL,
@@ -10,6 +20,8 @@ CREATE TABLE IF NOT EXISTS users (
     UNIQUE KEY uk_users_email (email)
 );
 
+-- Stores donor information.
+-- A donor can optionally be linked to a registered user.
 CREATE TABLE IF NOT EXISTS donors (
     id BIGINT NOT NULL AUTO_INCREMENT,
     user_id BIGINT NULL,
@@ -24,6 +36,7 @@ CREATE TABLE IF NOT EXISTS donors (
     CONSTRAINT fk_donors_user FOREIGN KEY (user_id) REFERENCES users (id)
 );
 
+-- Stores NGO details and their optional registered user link.
 CREATE TABLE IF NOT EXISTS ngos (
     id BIGINT NOT NULL AUTO_INCREMENT,
     user_id BIGINT NULL,
@@ -38,6 +51,8 @@ CREATE TABLE IF NOT EXISTS ngos (
     CONSTRAINT fk_ngos_user FOREIGN KEY (user_id) REFERENCES users (id)
 );
 
+-- Stores food donations submitted by donors.
+-- The composite index supports filtering by status and expiry time.
 CREATE TABLE IF NOT EXISTS donations (
     id BIGINT NOT NULL AUTO_INCREMENT,
     donor_id BIGINT NOT NULL,
@@ -53,6 +68,8 @@ CREATE TABLE IF NOT EXISTS donations (
     CONSTRAINT fk_donations_donor FOREIGN KEY (donor_id) REFERENCES donors (id)
 );
 
+-- Tracks NGO requests to collect available food donations.
+-- The index supports finding requests for a donation by request status.
 CREATE TABLE IF NOT EXISTS collection_requests (
     id BIGINT NOT NULL AUTO_INCREMENT,
     donation_id BIGINT NOT NULL,
@@ -65,14 +82,21 @@ CREATE TABLE IF NOT EXISTS collection_requests (
     CONSTRAINT fk_requests_ngo FOREIGN KEY (ngo_id) REFERENCES ngos (id)
 );
 
+-- =====================================================
+-- SAMPLE DATA FOR DEVELOPMENT AND TESTING
+-- =====================================================
+
+-- Sample donor records.
 INSERT IGNORE INTO donors (id, name, organization_type, phone, email, address) VALUES
     (1, 'Green Garden Cafe', 'RESTAURANT', '555-0101', 'cafe@example.com', '12 Market Street'),
     (2, 'Sunrise Hostel', 'HOSTEL', '555-0102', 'hostel@example.com', '8 College Road');
 
+-- Sample NGO records.
 INSERT IGNORE INTO ngos (id, name, contact_person, phone, email, address) VALUES
     (1, 'Community Food Share', 'Avery Patel', '555-0201', 'share@example.org', '20 Hope Avenue'),
     (2, 'Helping Hands', 'Jordan Lee', '555-0202', 'hands@example.org', '5 Garden Lane');
 
+-- Sample food donation records with different expiry times and statuses.
 INSERT IGNORE INTO donations
     (id, donor_id, food_name, food_type, quantity_kg, pickup_location, expiry_time, status, created_at) VALUES
     (1, 1, 'Fresh vegetable curry', 'VEG', 8.5, '12 Market Street', DATE_ADD(NOW(), INTERVAL 1 DAY), 'AVAILABLE', NOW()),

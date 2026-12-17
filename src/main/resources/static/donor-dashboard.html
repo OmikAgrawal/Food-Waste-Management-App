@@ -1,265 +1,451 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FoodShare | Donor dashboard</title>
     <style>
-        * { box-sizing: border-box; }
-        body { margin: 0; color: #20342a; background: #f3f8f4; font: 15px/1.5 system-ui, sans-serif; }
-        header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px max(24px, calc((100% - 1050px) / 2)); color: white; background: #18794e; }
-        header h1 { margin: 0; font-size: 23px; }
-        header p { margin: 3px 0 0; color: #e2f2e8; }
-        main { width: min(1050px, calc(100% - 32px)); margin: 28px auto 60px; display: grid; gap: 18px; }
-        section { padding: 22px; border: 1px solid #e0e9e2; border-radius: 12px; background: white; box-shadow: 0 3px 14px #183d2810; }
-        h2 { margin: 0 0 14px; }
-        form, .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 13px; align-items: end; }
-        label { display: grid; gap: 5px; font-weight: 600; }
-        input, select { width: 100%; padding: 10px; border: 1px solid #ccd8cf; border-radius: 7px; font: inherit; }
-        button { padding: 9px 13px; border: 0; border-radius: 7px; background: #e4eee7; color: #11613e; font: inherit; font-weight: 650; cursor: pointer; }
-        button.primary { color: white; background: #18794e; }
-        button.danger { color: #a51d18; }
-        button:disabled { opacity: 0.6; cursor: not-allowed; }
-        .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-        .row { padding: 14px 0; border-top: 1px solid #e5ece7; }
-        .row:first-child { border-top: 0; }
-        .row p { margin: 3px 0; color: #64736a; }
-        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-        .stat { padding: 15px; border-radius: 9px; background: #f3f8f4; }
-        .stat strong { display: block; color: #18794e; font-size: 25px; }
-        .message { min-height: 23px; margin: 12px 0 0; color: #11613e; }
-        .error { color: #b42318; }
-        .muted, .empty { color: #64736a; }
-        @media (max-width: 620px) { header { padding: 18px; } section { padding: 17px; } }
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            color: #20342a;
+            background: #f3f8f4;
+            font: 15px/1.5 system-ui, sans-serif;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 20px max(24px, calc((100% - 1050px) / 2));
+            color: white;
+            background: #18794e;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 23px;
+        }
+
+        header p {
+            margin: 3px 0 0;
+            color: #e2f2e8;
+        }
+
+        main {
+            width: min(1050px, calc(100% - 32px));
+            margin: 28px auto 60px;
+            display: grid;
+            gap: 18px;
+        }
+
+        section {
+            padding: 22px;
+            border: 1px solid #e0e9e2;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 3px 14px #183d2810;
+        }
+
+        h2 {
+            margin: 0 0 14px;
+        }
+
+        form,
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 13px;
+            align-items: end;
+        }
+
+        label {
+            display: grid;
+            gap: 5px;
+            font-weight: 600;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccd8cf;
+            border-radius: 7px;
+            font: inherit;
+        }
+
+        button {
+            padding: 9px 13px;
+            border: 0;
+            border-radius: 7px;
+            background: #e4eee7;
+            color: #11613e;
+            font: inherit;
+            font-weight: 650;
+            cursor: pointer;
+        }
+
+        button.primary {
+            color: white;
+            background: #18794e;
+        }
+
+        button.danger {
+            color: #a51d18;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .row {
+            padding: 14px 0;
+            border-top: 1px solid #e5ece7;
+        }
+
+        .row:first-child {
+            border-top: 0;
+        }
+
+        .row p {
+            margin: 3px 0;
+            color: #64736a;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .stat {
+            padding: 15px;
+            border-radius: 9px;
+            background: #f3f8f4;
+        }
+
+        .stat strong {
+            display: block;
+            color: #18794e;
+            font-size: 25px;
+        }
+
+        .message {
+            min-height: 23px;
+            margin: 12px 0 0;
+            color: #11613e;
+        }
+
+        .error {
+            color: #b42318;
+        }
+
+        .muted,
+        .empty {
+            color: #64736a;
+        }
+
+        @media (max-width: 620px) {
+            header {
+                padding: 18px;
+            }
+
+            section {
+                padding: 17px;
+            }
+        }
     </style>
 </head>
+
 <body>
-<header>
-    <div><h1>Donor dashboard</h1><p id="welcome"></p></div>
-    <div class="actions">
-        <a href="index.html" style="padding: 9px 13px; border-radius: 7px; background: rgba(255,255,255,0.16); color: white; text-decoration: none; font-weight: 650; border: 1px solid rgba(255,255,255,0.35);">Home</a>
-        <button id="logout" type="button">Log out</button>
-    </div>
-</header>
-<main>
-    <section>
-        <h2>Post surplus food</h2>
-        <form id="donation-form">
-            <label>Food name<input name="foodName" required></label>
-            <label>Food type<select name="foodType"><option value="VEG">Vegetarian</option><option value="NON_VEG">Non-vegetarian</option></select></label>
-            <label>Quantity (kg)<input name="quantityKg" type="number" min="0.01" step="0.01" required></label>
-            <label>Pickup location<input name="pickupLocation" required></label>
-            <label>Expiry time<input name="expiryTime" type="datetime-local" required></label>
-            <button class="primary" type="submit">Post as available</button>
-        </form>
-        <p id="post-message" class="message" aria-live="polite"></p>
-    </section>
-    <section>
-        <h2>Incoming NGO requests</h2>
-        <div id="requests"></div>
-        <p id="requests-message" class="message" aria-live="polite"></p>
-    </section>
-    <section>
-        <h2>Your donation stats</h2>
-        <div class="stats">
-            <div class="stat"><strong id="total-count">—</strong>Total donations</div>
-            <div class="stat"><strong id="total-quantity">—</strong>Food posted (kg)</div>
-            <div class="stat"><strong id="collected-count">—</strong>Collected donations</div>
-            <div class="stat"><strong id="collected-quantity">—</strong>Food collected (kg)</div>
+    <header>
+        <div>
+            <h1>Donor dashboard</h1>
+            <p id="welcome"></p>
         </div>
-        <p id="stats-message" class="message" aria-live="polite"></p>
-    </section>
-</main>
-<script>
-    let user;
-    try { user = JSON.parse(localStorage.getItem("foodshareUser") || "null"); }
-    catch { localStorage.removeItem("foodshareUser"); }
-    if (!user || user.role !== "DONOR") window.location.replace("index.html");
-    document.querySelector("#welcome").textContent = user ? `Welcome, ${user.name}` : "";
+        <div class="actions">
+            <a href="index.html"
+                style="padding: 9px 13px; border-radius: 7px; background: rgba(255,255,255,0.16); color: white; text-decoration: none; font-weight: 650; border: 1px solid rgba(255,255,255,0.35);">Home</a>
+            <button id="logout" type="button">Log out</button>
+        </div>
+    </header>
+    <main>
+        <section>
+            <h2>Post surplus food</h2>
+            <form id="donation-form">
+                <label>Food name<input name="foodName" required></label>
+                <label>Food type<select name="foodType">
+                        <option value="VEG">Vegetarian</option>
+                        <option value="NON_VEG">Non-vegetarian</option>
+                    </select></label>
+                <label>Quantity (kg)<input name="quantityKg" type="number" min="0.01" step="0.01" required></label>
+                <label>Pickup location<input name="pickupLocation" required></label>
+                <label>Expiry time<input name="expiryTime" type="datetime-local" required></label>
+                <button class="primary" type="submit">Post as available</button>
+            </form>
+            <p id="post-message" class="message" aria-live="polite"></p>
+        </section>
+        <section>
+            <h2>Incoming NGO requests</h2>
+            <div id="requests"></div>
+            <p id="requests-message" class="message" aria-live="polite"></p>
+        </section>
+        <section>
+            <h2>Your donations</h2>
+            <div id="donations"></div>
+            <p id="donations-message" class="message" aria-live="polite"></p>
+        </section>
+        <section>
+            <h2>Your donation stats</h2>
+            <div class="stats">
+                <div class="stat"><strong id="total-count">—</strong>Total donations</div>
+                <div class="stat"><strong id="total-quantity">—</strong>Food posted (kg)</div>
+                <div class="stat"><strong id="collected-count">—</strong>Collected donations</div>
+                <div class="stat"><strong id="collected-quantity">—</strong>Food collected (kg)</div>
+            </div>
+            <p id="stats-message" class="message" aria-live="polite"></p>
+        </section>
+    </main>
+    <script>
+        let user;
+        try { user = JSON.parse(localStorage.getItem("foodshareUser") || "null"); }
+        catch { localStorage.removeItem("foodshareUser"); }
+        if (!user || user.role !== "DONOR") window.location.replace("index.html");
+        document.querySelector("#welcome").textContent = user ? `Welcome, ${user.name}` : "";
 
-    async function api(path, options = {}) {
-        const response = await fetch(path, { credentials: "same-origin", ...options,
-            headers: { "Content-Type": "application/json", ...options.headers } });
-        const body = response.status === 204 ? null : await response.json().catch(() => ({}));
-        if (response.status === 401 || response.status === 403) {
-            localStorage.removeItem("foodshareUser");
-            window.location.replace("index.html");
-            throw new Error(response.status === 401 ? "Please log in again" : "This dashboard is not available for your role");
-        }
-        if (!response.ok) throw new Error(body?.error || `Request failed (${response.status})`);
-        return body;
-    }
-
-    function message(id, text, isError = false) {
-        const element = document.querySelector(`#${id}`);
-        element.textContent = text;
-        element.classList.toggle("error", isError);
-    }
-
-    document.querySelector("#logout").addEventListener("click", async () => {
-        try { await api("/api/auth/logout", { method: "POST" }); }
-        catch { /* ignore network errors during logout */ }
-        finally {
-            localStorage.removeItem("foodshareUser");
-            window.location.replace("index.html");
-        }
-    });
-
-    function normalizeDateTime(value) {
-        if (!value) return value;
-        return value.length === 16 ? `${value}:00` : value;
-    }
-
-    function formatLabel(value) {
-        if (!value) return "";
-        return String(value).replace(/_/g, " ").toLowerCase().replace(/\b\w/g, ch => ch.toUpperCase());
-    }
-
-    function formatDateTime(value) {
-        if (!value) return "Unknown time";
-        const parsed = new Date(value);
-        return Number.isNaN(parsed.getTime()) ? String(value) : parsed.toLocaleString();
-    }
-
-    function setMinExpiry() {
-        const input = document.querySelector('#donation-form [name="expiryTime"]');
-        if (!input) return;
-        const now = new Date();
-        now.setMinutes(now.getMinutes() - now.getTimezoneOffset() + 1);
-        input.min = now.toISOString().slice(0, 16);
-    }
-
-    // FIXED DONATION SUBMISSION
-    document.querySelector("#donation-form").addEventListener("submit", async event => {
-        event.preventDefault();
-
-        // Save the form reference before the asynchronous API call
-        const form = event.currentTarget;
-        const submitButton = form.querySelector("button");
-
-        const data = Object.fromEntries(new FormData(form).entries());
-        data.foodName = data.foodName.trim();
-        data.pickupLocation = data.pickupLocation.trim();
-        data.quantityKg = Number(data.quantityKg);
-        data.expiryTime = normalizeDateTime(data.expiryTime);
-
-        if (!Number.isFinite(data.quantityKg) || data.quantityKg <= 0) {
-            message("post-message", "Quantity must be greater than 0 kg.", true);
-            return;
-        }
-
-        // Prevent multiple submissions
-        submitButton.disabled = true;
-        submitButton.textContent = "Posting...";
-
-        message("post-message", "");
-
-        try {
-            const donation = await api("/api/donations", {
-                method: "POST",
-                body: JSON.stringify(data)
+        async function api(path, options = {}) {
+            const response = await fetch(path, {
+                credentials: "same-origin", ...options,
+                headers: { "Content-Type": "application/json", ...options.headers }
             });
-
-            // Use the saved form reference instead of event.currentTarget
-            form.reset();
-            setMinExpiry();
-
-            message(
-                "post-message",
-                `Success! ${donation.foodName} posted successfully and is available for pickup.`
-            );
-
-            await Promise.all([loadRequests(), loadStats()]);
-
-        } catch (error) {
-            message("post-message", error.message, true);
-        } finally {
-            submitButton.disabled = false;
-            submitButton.textContent = "Post as available";
+            const body = response.status === 204 ? null : await response.json().catch(() => ({}));
+            if (response.status === 401 || response.status === 403) {
+                localStorage.removeItem("foodshareUser");
+                window.location.replace("index.html");
+                throw new Error(response.status === 401 ? "Please log in again" : "This dashboard is not available for your role");
+            }
+            if (!response.ok) throw new Error(body?.error || `Request failed (${response.status})`);
+            return body;
         }
-    });
 
-    async function updateStatus(donationId, status, actionsContainer) {
-        const buttons = actionsContainer ? [...actionsContainer.querySelectorAll("button")] : [];
-        buttons.forEach(btn => { btn.disabled = true; });
-        try {
-            await api(`/api/donations/${donationId}/status`, {
-                method: "PUT", body: JSON.stringify({ status })
-            });
-            message("requests-message", `Donation ${donationId} updated: ${formatLabel(status)}.`);
-            await Promise.all([loadRequests(), loadStats()]);
-        } catch (error) {
-            message("requests-message", error.message, true);
-            buttons.forEach(btn => { btn.disabled = false; });
+        function message(id, text, isError = false) {
+            const element = document.querySelector(`#${id}`);
+            element.textContent = text;
+            element.classList.toggle("error", isError);
         }
-    }
 
-    async function loadRequests() {
-        const list = document.querySelector("#requests");
-        try {
-            const requests = await api("/api/donations/requests/incoming");
-            list.replaceChildren();
-            if (!Array.isArray(requests) || !requests.length) {
-                list.innerHTML = '<p class="empty">No NGO requests yet.</p>';
+        document.querySelector("#logout").addEventListener("click", async () => {
+            try { await api("/api/auth/logout", { method: "POST" }); }
+            catch { /* ignore network errors during logout */ }
+            finally {
+                localStorage.removeItem("foodshareUser");
+                window.location.replace("index.html");
+            }
+        });
+
+        function normalizeDateTime(value) {
+            if (!value) return value;
+            return value.length === 16 ? `${value}:00` : value;
+        }
+
+        function formatLabel(value) {
+            if (!value) return "";
+            return String(value).replace(/_/g, " ").toLowerCase().replace(/\b\w/g, ch => ch.toUpperCase());
+        }
+
+        function formatDateTime(value) {
+            if (!value) return "Unknown time";
+            const parsed = new Date(value);
+            return Number.isNaN(parsed.getTime()) ? String(value) : parsed.toLocaleString();
+        }
+
+        function setMinExpiry() {
+            const input = document.querySelector('#donation-form [name="expiryTime"]');
+            if (!input) return;
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset() + 1);
+            input.min = now.toISOString().slice(0, 16);
+        }
+
+        // FIXED DONATION SUBMISSION
+        document.querySelector("#donation-form").addEventListener("submit", async event => {
+            event.preventDefault();
+
+            // Save the form reference before the asynchronous API call
+            const form = event.currentTarget;
+            const submitButton = form.querySelector("button");
+
+            const data = Object.fromEntries(new FormData(form).entries());
+            data.foodName = data.foodName.trim();
+            data.pickupLocation = data.pickupLocation.trim();
+            data.quantityKg = Number(data.quantityKg);
+            data.expiryTime = normalizeDateTime(data.expiryTime);
+
+            if (!Number.isFinite(data.quantityKg) || data.quantityKg <= 0) {
+                message("post-message", "Quantity must be greater than 0 kg.", true);
                 return;
             }
-            requests.forEach(request => {
-                const row = document.createElement("article");
-                row.className = "row";
-                const qty = Number(request.quantityKg);
-                const qtyText = Number.isFinite(qty) ? qty.toFixed(qty % 1 === 0 ? 0 : 1) : "0";
-                row.innerHTML = `<strong>${escapeHtml(request.foodName)}</strong> · ${qtyText} kg
+
+            // Prevent multiple submissions
+            submitButton.disabled = true;
+            submitButton.textContent = "Posting...";
+
+            message("post-message", "");
+
+            try {
+                const donation = await api("/api/donations", {
+                    method: "POST",
+                    body: JSON.stringify(data)
+                });
+
+                // Use the saved form reference instead of event.currentTarget
+                form.reset();
+                setMinExpiry();
+
+                message(
+                    "post-message",
+                    `Success! ${donation.foodName} posted successfully and is available for pickup.`
+                );
+
+                await Promise.all([loadRequests(), loadDonations(), loadStats()]);
+
+            } catch (error) {
+                message("post-message", error.message, true);
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = "Post as available";
+            }
+        });
+
+        async function updateStatus(donationId, status, actionsContainer) {
+            const buttons = actionsContainer ? [...actionsContainer.querySelectorAll("button")] : [];
+            buttons.forEach(btn => { btn.disabled = true; });
+            try {
+                await api(`/api/donations/${donationId}/status`, {
+                    method: "PUT", body: JSON.stringify({ status })
+                });
+                message("requests-message", `Donation ${donationId} updated: ${formatLabel(status)}.`);
+                await Promise.all([loadRequests(), loadDonations(), loadStats()]);
+            } catch (error) {
+                message("requests-message", error.message, true);
+                buttons.forEach(btn => { btn.disabled = false; });
+            }
+        }
+
+        async function loadRequests() {
+            const list = document.querySelector("#requests");
+            try {
+                const requests = await api("/api/donations/requests/incoming");
+                list.replaceChildren();
+                if (!Array.isArray(requests) || !requests.length) {
+                    list.innerHTML = '<p class="empty">No NGO requests yet.</p>';
+                    return;
+                }
+                requests.forEach(request => {
+                    const row = document.createElement("article");
+                    row.className = "row";
+                    const qty = Number(request.quantityKg);
+                    const qtyText = Number.isFinite(qty) ? qty.toFixed(qty % 1 === 0 ? 0 : 1) : "0";
+                    row.innerHTML = `<strong>${escapeHtml(request.foodName)}</strong> · ${qtyText} kg
                     <p>NGO: ${escapeHtml(request.ngoName)} · Requested ${escapeHtml(formatDateTime(request.requestedAt))}</p>
                     <p>Request status: ${escapeHtml(formatLabel(request.requestStatus))} · Donation: ${escapeHtml(formatLabel(request.donationStatus || ""))}</p>`;
-                const actions = document.createElement("div");
-                actions.className = "actions";
-                if (request.requestStatus === "PENDING") {
-                    actions.append(actionButton("Accept", "ACCEPTED", request.donationId, "primary", actions));
-                    actions.append(actionButton("Reject", "REJECTED", request.donationId, "danger", actions));
-                } else if (request.requestStatus === "ACCEPTED") {
-                    actions.append(actionButton("Mark collected", "COLLECTED", request.donationId, "primary", actions));
+                    const actions = document.createElement("div");
+                    actions.className = "actions";
+                    if (request.requestStatus === "PENDING") {
+                        actions.append(actionButton("Accept", "ACCEPTED", request.donationId, "primary", actions));
+                        actions.append(actionButton("Reject", "REJECTED", request.donationId, "danger", actions));
+                    } else if (request.requestStatus === "ACCEPTED") {
+                        actions.append(actionButton("Mark collected", "COLLECTED", request.donationId, "primary", actions));
+                    }
+                    row.append(actions);
+                    list.append(row);
+                });
+            } catch (error) {
+                if (!list.children.length) {
+                    list.innerHTML = `<p class="error">Unable to load incoming requests right now.</p>`;
                 }
-                row.append(actions);
-                list.append(row);
-            });
-        } catch (error) {
-            if (!list.children.length) {
-                list.innerHTML = `<p class="error">Unable to load incoming requests right now.</p>`;
+                message("requests-message", error.message, true);
             }
-            message("requests-message", error.message, true);
         }
-    }
 
-    function actionButton(label, status, donationId, style = "", actionsContainer = null) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = label;
-        button.className = style;
-        button.addEventListener("click", () => updateStatus(donationId, status, actionsContainer));
-        return button;
-    }
+        function actionButton(label, status, donationId, style = "", actionsContainer = null) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = label;
+            button.className = style;
+            button.addEventListener("click", () => updateStatus(donationId, status, actionsContainer));
+            return button;
+        }
 
-    async function loadStats() {
-        try {
-            const stats = await api("/api/donations/statistics");
-            document.querySelector("#total-count").textContent = stats.totalDonationsCount;
-            document.querySelector("#total-quantity").textContent = Number(stats.totalQuantityKg || 0).toFixed(1);
-            document.querySelector("#collected-count").textContent = stats.collectedDonationsCount;
-            document.querySelector("#collected-quantity").textContent = Number(stats.collectedQuantityKg || 0).toFixed(1);
-            message("stats-message", "");
-        } catch (error) { message("stats-message", error.message, true); }
-    }
+        async function loadDonations() {
+            const list = document.querySelector("#donations");
+            try {
+                const donations = await api("/api/donations/mine");
+                list.replaceChildren();
+                if (!Array.isArray(donations) || !donations.length) {
+                    list.innerHTML = '<p class="empty">You have not posted any donations yet.</p>';
+                    message("donations-message", "");
+                    return;
+                }
+                donations.forEach(donation => {
+                    const row = document.createElement("article");
+                    row.className = "row";
+                    const qty = Number(donation.quantityKg);
+                    const qtyText = Number.isFinite(qty) ? qty.toFixed(qty % 1 === 0 ? 0 : 1) : "0";
+                    const foodTypeLabel = donation.foodType === "VEG"
+                        ? "Vegetarian"
+                        : donation.foodType === "NON_VEG"
+                            ? "Non-Veg"
+                            : formatLabel(donation.foodType);
+                    row.innerHTML = `<strong>${escapeHtml(donation.foodName)}</strong> · ${qtyText} kg
+                    <p>Type: ${escapeHtml(foodTypeLabel)} · Status: ${escapeHtml(formatLabel(donation.status))}</p>
+                    <p>Pickup: ${escapeHtml(donation.pickupLocation)}</p>
+                    <p>Expires: ${escapeHtml(formatDateTime(donation.expiryTime))} · Posted: ${escapeHtml(formatDateTime(donation.createdAt))}</p>`;
+                    list.append(row);
+                });
+                message("donations-message", "");
+            } catch (error) {
+                if (!list.children.length) {
+                    list.innerHTML = '<p class="error">Unable to load your donations right now.</p>';
+                }
+                message("donations-message", error.message, true);
+            }
+        }
 
-    function escapeHtml(value) {
-        const span = document.createElement("span");
-        span.textContent = value;
-        return span.innerHTML;
-    }
+        async function loadStats() {
+            try {
+                const stats = await api("/api/donations/statistics");
+                document.querySelector("#total-count").textContent = stats.totalDonationsCount;
+                document.querySelector("#total-quantity").textContent = Number(stats.totalQuantityKg || 0).toFixed(1);
+                document.querySelector("#collected-count").textContent = stats.collectedDonationsCount;
+                document.querySelector("#collected-quantity").textContent = Number(stats.collectedQuantityKg || 0).toFixed(1);
+                message("stats-message", "");
+            } catch (error) { message("stats-message", error.message, true); }
+        }
 
-    setMinExpiry();
-    loadRequests();
-    loadStats();
-</script>
+        function escapeHtml(value) {
+            const span = document.createElement("span");
+            span.textContent = value;
+            return span.innerHTML;
+        }
+
+        setMinExpiry();
+        loadRequests();
+        loadDonations();
+        loadStats();
+    </script>
 </body>
+
 </html>

@@ -18,6 +18,13 @@
         .card, .row { padding: 15px 0; border-top: 1px solid #e5ece7; }
         .card:first-child, .row:first-child { border-top: 0; }
         .card p, .row p { margin: 4px 0; color: #64736a; }
+        .request-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; }
+        .status-badge { display: inline-flex; align-items: center; min-height: 24px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: 0.2px; white-space: nowrap; }
+        .status-pending { color: #795300; background: #fff1bd; border: 1px solid #e7c96b; }
+        .status-accepted { color: #1457a3; background: #dbeafe; border: 1px solid #93b9ea; }
+        .status-collected { color: #11613e; background: #d9f2e3; border: 1px solid #88c7a4; }
+        .status-rejected { color: #a51d18; background: #fde4e1; border: 1px solid #eca9a2; }
+        .status-legend { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 12px; }
         .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
         .card { padding: 17px; border: 1px solid #e5ece7; border-radius: 9px; }
         .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
@@ -26,7 +33,11 @@
         .message { min-height: 23px; margin: 12px 0 0; color: #11613e; }
         .error { color: #b42318; }
         .muted, .empty { color: #64736a; }
-        @media (max-width: 620px) { header { padding: 18px; } section { padding: 17px; } }
+        @media (max-width: 620px) {
+            header { padding: 18px; }
+            section { padding: 17px; }
+            .request-row { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
@@ -46,6 +57,12 @@
     </section>
     <section>
         <h2>My collection requests</h2>
+        <div class="status-legend" aria-label="Collection request status colors">
+            <span class="status-badge status-pending">Pending</span>
+            <span class="status-badge status-accepted">Accepted</span>
+            <span class="status-badge status-collected">Collected</span>
+            <span class="status-badge status-rejected">Rejected</span>
+        </div>
         <div id="requests"></div>
         <p id="requests-message" class="message" aria-live="polite"></p>
     </section>
@@ -185,8 +202,15 @@
                 row.className = "row";
                 const qty = Number(request.quantityKg);
                 const qtyText = Number.isFinite(qty) ? qty.toFixed(qty % 1 === 0 ? 0 : 1) : "0";
-                row.innerHTML = `<strong>${escapeHtml(request.foodName)}</strong> · ${qtyText} kg
-                    <p>Request status: ${escapeHtml(formatLabel(request.requestStatus))} · Donation: ${escapeHtml(formatLabel(request.donationStatus || ""))} · Requested ${escapeHtml(formatDateTime(request.requestedAt))}</p>`;
+                const status = String(request.requestStatus || "PENDING").toUpperCase();
+                const statusClass = `status-${status.toLowerCase()}`;
+                row.innerHTML = `<div class="request-row">
+                    <div>
+                        <strong>${escapeHtml(request.foodName)}</strong> · ${qtyText} kg
+                        <p>Donation: ${escapeHtml(formatLabel(request.donationStatus || ""))} · Requested ${escapeHtml(formatDateTime(request.requestedAt))}</p>
+                    </div>
+                    <span class="status-badge ${statusClass}">${escapeHtml(formatLabel(status))}</span>
+                </div>`;
                 list.append(row);
             });
             message("requests-message", "");

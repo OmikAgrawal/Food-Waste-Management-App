@@ -19,6 +19,12 @@
         input, select { width: 100%; padding: 10px; border: 1px solid #ccd8cf; border-radius: 7px; font: inherit; }
         button { padding: 11px 15px; border: 0; border-radius: 8px; color: white; background: #18794e; font: inherit; font-weight: 650; cursor: pointer; }
         button:hover { background: #11613e; }
+        .password-field { position: relative; }
+        .password-field input { padding-right: 44px; }
+        .password-toggle { position: absolute; top: 50%; right: 4px; display: grid; padding: 6px; color: #52665a; background: transparent; transform: translateY(-50%); }
+        .password-toggle:hover { background: #edf4ef; }
+        .password-toggle svg { display: block; width: 20px; height: 20px; }
+        .password-toggle svg[hidden] { display: none; }
         .message { min-height: 24px; margin: 14px 0 0; color: #11613e; }
         .error { color: #b42318; }
         @media (max-width: 600px) { header { padding: 20px; } section { padding: 18px; } }
@@ -35,7 +41,15 @@
             <h2>Log in</h2>
             <form id="login-form">
                 <label>Email<input name="email" type="email" autocomplete="username" required></label>
-                <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+                <label>Password
+                    <span class="password-field">
+                        <input name="password" type="password" autocomplete="current-password" required>
+                        <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="m3 3 18 18"></path><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.5 15.5 0 0 1-3.2 4.1"></path><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.1-.8"></path></svg>
+                        </button>
+                    </span>
+                </label>
                 <button>Log in</button>
             </form>
         </section>
@@ -44,7 +58,15 @@
             <form id="register-form">
                 <label>Your name<input name="name" autocomplete="name" required></label>
                 <label>Email<input name="email" type="email" autocomplete="email" required></label>
-                <label>Password<input name="password" type="password" autocomplete="new-password" required></label>
+                <label>Password
+                    <span class="password-field">
+                        <input name="password" type="password" autocomplete="new-password" required>
+                        <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="m3 3 18 18"></path><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15.5 15.5 0 0 1-3.2 4.1"></path><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.1-.8"></path></svg>
+                        </button>
+                    </span>
+                </label>
                 <label>Role<select name="role" required><option value="DONOR">Donor</option><option value="NGO">NGO</option></select></label>
                 <label>Phone<input name="phone" type="tel" autocomplete="tel" required></label>
                 <label>Address<input name="address" autocomplete="street-address" required></label>
@@ -79,6 +101,19 @@
     function values(form) {
         return Object.fromEntries(new FormData(form).entries());
     }
+
+    document.querySelectorAll(".password-toggle").forEach(button => {
+        button.addEventListener("click", () => {
+            const input = button.parentElement.querySelector("input");
+            const showingPassword = input.type === "password";
+            input.type = showingPassword ? "text" : "password";
+            button.setAttribute("aria-label", showingPassword ? "Hide password" : "Show password");
+            button.setAttribute("aria-pressed", String(showingPassword));
+            button.querySelectorAll("svg").forEach((icon, index) => {
+                icon.hidden = showingPassword ? index === 0 : index === 1;
+            });
+        });
+    });
 
     document.querySelector("#register-form").addEventListener("submit", async event => {
         event.preventDefault();

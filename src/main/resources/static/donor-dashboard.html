@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,6 +20,7 @@
         button { padding: 9px 13px; border: 0; border-radius: 7px; background: #e4eee7; color: #11613e; font: inherit; font-weight: 650; cursor: pointer; }
         button.primary { color: white; background: #18794e; }
         button.danger { color: #a51d18; }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
         .actions { display: flex; flex-wrap: wrap; gap: 8px; }
         .row { padding: 14px 0; border-top: 1px solid #e5ece7; }
         .row:first-child { border-top: 0; }
@@ -46,7 +48,7 @@
             <label>Quantity (kg)<input name="quantityKg" type="number" min="0.01" step="0.01" required></label>
             <label>Pickup location<input name="pickupLocation" required></label>
             <label>Expiry time<input name="expiryTime" type="datetime-local" required></label>
-            <button class="primary">Post as available</button>
+            <button class="primary" type="submit">Post as available</button>
         </form>
         <p id="post-message" class="message" aria-live="polite"></p>
     </section>
@@ -100,17 +102,46 @@
         }
     });
 
+    // FIXED DONATION SUBMISSION
     document.querySelector("#donation-form").addEventListener("submit", async event => {
         event.preventDefault();
-        const data = Object.fromEntries(new FormData(event.currentTarget).entries());
+
+        // Save the form reference before the asynchronous API call
+        const form = event.currentTarget;
+        const submitButton = form.querySelector("button");
+
+        const data = Object.fromEntries(new FormData(form).entries());
         data.quantityKg = Number(data.quantityKg);
         data.expiryTime = `${data.expiryTime}:00`;
+
+        // Prevent multiple submissions
+        submitButton.disabled = true;
+        submitButton.textContent = "Posting...";
+
+        message("post-message", "");
+
         try {
-            const donation = await api("/api/donations", { method: "POST", body: JSON.stringify(data) });
-            event.currentTarget.reset();
-            message("post-message", `${donation.foodName} posted and available for pickup.`);
+            const donation = await api("/api/donations", {
+                method: "POST",
+                body: JSON.stringify(data)
+            });
+
+            // Use the saved form reference instead of event.currentTarget
+            form.reset();
+
+            message(
+                "post-message",
+                `Success! ${donation.foodName} posted successfully and is available for pickup.`
+            );
+
             await loadStats();
-        } catch (error) { message("post-message", error.message, true); }
+
+        } catch (error) {
+            message("post-message", error.message, true);
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = "Post as available";
+        }
     });
 
     async function updateStatus(donationId, status) {

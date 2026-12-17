@@ -123,6 +123,39 @@ class DonationServiceTest {
         assertEquals(2, donationService.findAvailableDonations(true).size());
     }
 
+    @Test
+    void requestCollectionRejectsDuplicatePendingRequest() {
+        Donation donation = donation(DonationStatus.AVAILABLE);
+        when(donationRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(donation));
+        when(collectionRequestRepository.existsByDonation_IdAndRequestStatus(1L, RequestStatus.PENDING))
+                .thenReturn(true);
+
+        assertThrows(com.foodwaste.exception.ConflictException.class,
+                () -> donationService.requestCollection(1L, 10L));
+    }
+
+    @Test
+    void requestCollectionRejectsExpiredDonation() {
+        Donation donation = donation(DonationStatus.AVAILABLE);
+        donation.setExpiryTime(LocalDateTime.now().minusMinutes(5));
+        when(donationRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(donation));
+        when(collectionRequestRepository.existsByDonation_IdAndRequestStatus(1L, RequestStatus.PENDING))
+                .thenReturn(false);
+
+        assertThrows(com.foodwaste.exception.ConflictException.class,
+                () -> donationService.requestCollection(1L, 10L));
+    }
+
+    @Test
+    void acceptingExpiredDonationIsRejected() {
+        Donation donation = donation(DonationStatus.REQUESTED);
+        donation.setExpiryTime(LocalDateTime.now().minusMinutes(5));
+        when(donationRepository.findById(1L)).thenReturn(Optional.of(donation));
+
+        assertThrows(com.foodwaste.exception.ConflictException.class,
+                () -> donationService.updateStatus(1L, "ACCEPTED"));
+    }
+
     private Donation donation(DonationStatus status) {
         Donation donation = new Donation();
         donation.setId(1L);

@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.List;
 
 public interface CollectionRequestRepository extends JpaRepository<CollectionRequest, Long> {
+    boolean existsByDonation_IdAndRequestStatus(Long donationId, RequestStatus requestStatus);
     Optional<CollectionRequest> findFirstByDonation_IdAndRequestStatusOrderByRequestedAtDesc(
             Long donationId, RequestStatus requestStatus);
     List<CollectionRequest> findByDonation_Donor_IdOrderByRequestedAtDesc(Long donorId);

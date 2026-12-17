@@ -103,29 +103,62 @@
 
     document.querySelector("#logout").addEventListener("click", async () => {
         try { await api("/api/auth/logout", { method: "POST" }); }
+        catch { /* ignore network errors during logout */ }
         finally {
             localStorage.removeItem("foodshareUser");
             window.location.replace("index.html");
         }
     });
 
+    function formatLabel(value) {
+        if (!value) return "";
+        return String(value).replace(/_/g, " ").toLowerCase().replace(/\b\w/g, ch => ch.toUpperCase());
+    }
+
+    function formatFoodType(type) {
+        if (type === "VEG") return "Vegetarian";
+        if (type === "NON_VEG") return "Non-Veg";
+        return formatLabel(type);
+    }
+
+    function formatDateTime(value) {
+        if (!value) return "Unknown time";
+        const parsed = new Date(value);
+        return Number.isNaN(parsed.getTime()) ? String(value) : parsed.toLocaleString();
+    }
+
+    function formatExpiry(value) {
+        const diffMs = new Date(value).getTime() - Date.now();
+        if (Number.isNaN(diffMs)) return formatDateTime(value);
+        if (diffMs <= 0) return "Expired";
+        const mins = Math.floor(diffMs / 60000);
+        if (mins < 1) return "Expires in <1m";
+        if (mins < 60) return `Expires in ${mins}m`;
+        const hours = diffMs / 3600000;
+        if (hours < 23.5) return `Expires in ${Math.round(hours * 10) / 10}h`;
+        return `Expires in ${Math.max(1, Math.round(hours / 24))}d`;
+    }
+
     async function loadAvailable() {
         const list = document.querySelector("#available");
         try {
             const donations = await api("/api/donations/available");
             list.replaceChildren();
-            if (!donations.length) {
+            if (!Array.isArray(donations) || !donations.length) {
                 list.innerHTML = '<p class="empty">No available donations right now.</p>';
+                message("available-message", "");
                 return;
             }
             donations.forEach(donation => {
                 const card = document.createElement("article");
                 card.className = "card";
+                const qty = Number(donation.quantityKg);
+                const qtyText = Number.isFinite(qty) ? qty.toFixed(qty % 1 === 0 ? 0 : 1) : "0";
                 card.innerHTML = `<h3>${escapeHtml(donation.foodName)}</h3>
-                    <p>${donation.quantityKg} kg · ${donation.foodType.replace("_", " ")}</p>
+                    <p>${qtyText} kg · ${escapeHtml(formatFoodType(donation.foodType))} · ${escapeHtml(formatLabel(donation.status || "AVAILABLE"))}</p>
                     <p>Donor: ${escapeHtml(donation.donorName)}</p>
                     <p>Pickup: ${escapeHtml(donation.pickupLocation)}</p>
-                    <p>Expires: ${new Date(donation.expiryTime).toLocaleString()}</p>`;
+                    <p>${escapeHtml(formatExpiry(donation.expiryTime))} (${escapeHtml(formatDateTime(donation.expiryTime))})</p>`;
                 const button = document.createElement("button");
                 button.type = "button";
                 button.textContent = "Request pickup";
@@ -134,7 +167,12 @@
                 list.append(card);
             });
             message("available-message", "");
-        } catch (error) { message("available-message", error.message, true); }
+        } catch (error) {
+            if (!list.children.length) {
+                list.innerHTML = '<p class="error">Unable to load available donations right now.</p>';
+            }
+            message("available-message", error.message, true);
+        }
     }
 
     async function requestPickup(id, button) {
@@ -154,32 +192,41 @@
         try {
             const requests = await api("/api/donations/requests/mine");
             list.replaceChildren();
-            if (!requests.length) {
+            if (!Array.isArray(requests) || !requests.length) {
                 list.innerHTML = '<p class="empty">You have not requested a collection yet.</p>';
+                message("requests-message", "");
                 return;
             }
             requests.forEach(request => {
                 const row = document.createElement("article");
                 row.className = "row";
+                const qty = Number(request.quantityKg);
+                const qtyText = Number.isFinite(qty) ? qty.toFixed(qty % 1 === 0 ? 0 : 1) : "0";
                 const status = String(request.requestStatus || "PENDING").toUpperCase();
                 const statusClass = `status-${status.toLowerCase()}`;
                 row.innerHTML = `<div class="request-row">
                     <div>
-                        <strong>${escapeHtml(request.foodName)}</strong> · ${request.quantityKg} kg
-                        <p>Requested ${new Date(request.requestedAt).toLocaleString()}</p>
+                        <strong>${escapeHtml(request.foodName)}</strong> · ${qtyText} kg
+                        <p>Donation: ${escapeHtml(formatLabel(request.donationStatus || ""))} · Requested ${escapeHtml(formatDateTime(request.requestedAt))}</p>
                     </div>
-                    <span class="status-badge ${statusClass}">${escapeHtml(status)}</span>
+                    <span class="status-badge ${statusClass}">${escapeHtml(formatLabel(status))}</span>
                 </div>`;
                 list.append(row);
             });
-        } catch (error) { message("requests-message", error.message, true); }
+            message("requests-message", "");
+        } catch (error) {
+            if (!list.children.length) {
+                list.innerHTML = '<p class="error">Unable to load collection requests right now.</p>';
+            }
+            message("requests-message", error.message, true);
+        }
     }
 
     async function loadStats() {
         try {
             const stats = await api("/api/donations/statistics");
             document.querySelector("#collected-count").textContent = stats.collectedDonationsCount;
-            document.querySelector("#collected-quantity").textContent = Number(stats.collectedQuantityKg).toFixed(1);
+            document.querySelector("#collected-quantity").textContent = Number(stats.collectedQuantityKg || 0).toFixed(1);
             message("stats-message", "");
         } catch (error) { message("stats-message", error.message, true); }
     }
@@ -190,13 +237,17 @@
         return span.innerHTML;
     }
 
-    window.setInterval(() => loadAvailable(), 15000);
+    function refreshAll() {
+        loadAvailable();
+        loadRequests();
+        loadStats();
+    }
+
+    window.setInterval(refreshAll, 15000);
     document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible") loadAvailable();
+        if (document.visibilityState === "visible") refreshAll();
     });
-    loadAvailable();
-    loadRequests();
-    loadStats();
+    refreshAll();
 </script>
 </body>
 </html>

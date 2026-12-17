@@ -4,8 +4,9 @@
 
     let currentUser = readStoredUser();
     let allDonations = [];
+    let hasLoadedDonations = false;
+    let hasLoadedNgos = false;
     let activeFilter = "ALL";
-    let isPreviewMode = false;
     let pendingClaimDonation = null;
 
     const el = {
@@ -121,6 +122,19 @@
         el.feedBanner.className = `feed-banner visible ${type}`;
     }
 
+    function resetPasswordVisibility(form) {
+        if (!form) return;
+        form.querySelectorAll(".password-toggle").forEach(button => {
+            const input = button.parentElement.querySelector("input");
+            if (input) input.type = "password";
+            button.setAttribute("aria-label", "Show password");
+            button.setAttribute("aria-pressed", "false");
+            button.querySelectorAll("svg").forEach((icon, index) => {
+                icon.hidden = index === 1;
+            });
+        });
+    }
+
     function switchAuthTab(tab) {
         const isLogin = tab === "login";
         el.tabLogin.classList.toggle("active", isLogin);
@@ -129,6 +143,8 @@
         el.tabRegister.setAttribute("aria-selected", String(!isLogin));
         el.loginForm.hidden = !isLogin;
         el.registerForm.hidden = isLogin;
+        resetPasswordVisibility(el.loginForm);
+        resetPasswordVisibility(el.registerForm);
         setAuthMessage("");
     }
 
@@ -155,6 +171,8 @@
         el.authModal.hidden = true;
         document.body.style.overflow = "";
         pendingClaimDonation = null;
+        resetPasswordVisibility(el.loginForm);
+        resetPasswordVisibility(el.registerForm);
         setAuthMessage("");
     }
 
@@ -186,15 +204,28 @@
             el.statNgos.textContent = `${formatNumber(displayNgos)} Active NGOs`;
             el.statRate.textContent = `${displayRate}% Collection Rate`;
 
+            el.statsMeta.classList.remove("error");
             el.statsMeta.textContent = isFreshDatabase
                 ? `Live DB sync: ${rawCount} donations (${rawKg.toFixed(1)} kg) \u00b7 ${rawNgos} registered NGOs \u00b7 ${rawDonors} donors (with starter showcase baseline)`
                 : `Live DB sync: ${rawCount} total donations \u00b7 ${rawCollected} collected \u00b7 ${rawDonors} donors`;
-        } catch {
-            el.statTotalKg.textContent = "14,250 kg";
-            el.statMeals.textContent = "35,600+ Meals";
-            el.statNgos.textContent = "52 Active NGOs";
-            el.statRate.textContent = "94% Collection Rate";
-            el.statsMeta.textContent = "Starter showcase metrics shown (connect backend API for real-time database sync)";
+        } catch (error) {
+            el.statsMeta.classList.add("error");
+            el.statsMeta.textContent = `Unable to load live statistics (${error.message}). Retrying automatically.`;
+        }
+    }
+
+    function formatStatusBadge(status) {
+        switch (status) {
+            case "AVAILABLE":
+                return { label: "Available", cls: "badge-status-available" };
+            case "REQUESTED":
+                return { label: "Requested", cls: "badge-status-requested" };
+            case "ACCEPTED":
+                return { label: "Accepted", cls: "badge-status-accepted" };
+            case "COLLECTED":
+                return { label: "Collected", cls: "badge-status-collected" };
+            default:
+                return { label: status ? String(status) : "Unknown", cls: "badge-status-collected" };
         }
     }
 
@@ -203,7 +234,10 @@
         if (Number.isNaN(diffMs) || diffMs <= 0) {
             return { label: "Expiring soon", cls: "badge-urgent" };
         }
-        const totalMinutes = Math.round(diffMs / 60000);
+        const totalMinutes = Math.floor(diffMs / 60000);
+        if (totalMinutes < 1) {
+            return { label: "Expires in <1m", cls: "badge-urgent" };
+        }
         if (totalMinutes < 60) {
             return { label: `Expires in ${totalMinutes}m`, cls: "badge-urgent" };
         }
@@ -215,10 +249,10 @@
             const rounded = Math.round(hours * 10) / 10;
             return { label: `Expires in ${rounded}h`, cls: "badge-soon" };
         }
-        if (hours < 24) {
+        if (hours < 23.5) {
             return { label: `Expires in ${Math.round(hours)}h`, cls: "badge-later" };
         }
-        const days = Math.round(hours / 24);
+        const days = Math.max(1, Math.round(hours / 24));
         return { label: `Expires in ${days}d`, cls: "badge-later" };
     }
 
@@ -250,6 +284,7 @@
 
         donations.forEach(donation => {
             const expiry = formatExpiryBadge(donation.expiryTime);
+            const statusInfo = formatStatusBadge(donation.status);
             const isVeg = donation.foodType === "VEG";
             const isAvailable = donation.status === "AVAILABLE";
 
@@ -260,7 +295,10 @@
             head.className = "donation-card-head";
 
             const info = document.createElement("div");
-            const qtyLabel = Number(donation.quantityKg).toFixed(Number(donation.quantityKg) % 1 === 0 ? 0 : 1);
+            const qtyNum = Number(donation.quantityKg);
+            const qtyLabel = Number.isFinite(qtyNum)
+                ? qtyNum.toFixed(qtyNum % 1 === 0 ? 0 : 1)
+                : "0";
             info.innerHTML = `
                 <h3 class="donation-title">${escapeHtml(donation.foodName)} (${qtyLabel} kg)</h3>
                 <p class="donation-donor">${escapeHtml(donation.donorName)}</p>
@@ -284,18 +322,18 @@
             dietBadge.textContent = isVeg ? "Vegetarian" : "Non-Veg";
 
             const statusBadge = document.createElement("span");
-            statusBadge.className = `badge ${isAvailable ? "badge-status-available" : "badge-status-requested"}`;
-            statusBadge.textContent = isAvailable ? "Available" : "Requested";
+            statusBadge.className = `badge ${statusInfo.cls}`;
+            statusBadge.textContent = statusInfo.label;
 
             tags.append(dietBadge, statusBadge);
 
             const actionBtn = document.createElement("button");
             actionBtn.type = "button";
             actionBtn.className = isAvailable ? "btn btn-primary btn-sm" : "btn btn-soft btn-sm";
-            actionBtn.textContent = isAvailable ? "Request Collection" : "Pickup Requested";
-            actionBtn.disabled = !isAvailable || isPreviewMode;
+            actionBtn.textContent = isAvailable ? "Request Collection" : statusInfo.label;
+            actionBtn.disabled = !isAvailable;
 
-            if (isAvailable && !isPreviewMode) {
+            if (isAvailable) {
                 actionBtn.addEventListener("click", () => handleRequestCollection(donation, actionBtn));
             }
 
@@ -309,43 +347,25 @@
         try {
             const list = await api("/api/donations/available?includeRequested=true");
             allDonations = Array.isArray(list) ? list : [];
-            isPreviewMode = false;
+            hasLoadedDonations = true;
+            if (el.feedBanner.classList.contains("error") && el.feedBanner.dataset.source === "feed-load") {
+                setFeedBanner("");
+                delete el.feedBanner.dataset.source;
+            }
             renderDonations();
-        } catch {
-            isPreviewMode = true;
-            allDonations = [
-                {
-                    id: -1,
-                    foodName: "Buffet Surplus Meals",
-                    quantityKg: 18,
-                    donorName: "Hotel Taj Palace",
-                    pickupLocation: "14 MG Road (Preview)",
-                    foodType: "VEG",
-                    status: "AVAILABLE",
-                    expiryTime: new Date(Date.now() + 2 * 3600000).toISOString()
-                },
-                {
-                    id: -2,
-                    foodName: "Fresh Bakery Items",
-                    quantityKg: 15,
-                    donorName: "Baker's Delight",
-                    pickupLocation: "22 Lake View (Preview)",
-                    foodType: "VEG",
-                    status: "AVAILABLE",
-                    expiryTime: new Date(Date.now() + 3.5 * 3600000).toISOString()
-                },
-                {
-                    id: -3,
-                    foodName: "Mess Packed Lunches",
-                    quantityKg: 12,
-                    donorName: "Hostel Canteen",
-                    pickupLocation: "8 College Road (Preview)",
-                    foodType: "VEG",
-                    status: "AVAILABLE",
-                    expiryTime: new Date(Date.now() + 1 * 3600000).toISOString()
-                }
-            ];
-            renderDonations();
+        } catch (error) {
+            el.feedBanner.dataset.source = "feed-load";
+            setFeedBanner(`Unable to load live donations: ${error.message}`, "error");
+            if (!hasLoadedDonations) {
+                el.donationsGrid.replaceChildren();
+                const errBox = document.createElement("div");
+                errBox.className = "error-state";
+                errBox.innerHTML = `<p style="margin:0 0 8px;font-weight:700;">Could not load live surplus food listings.</p>
+                    <p style="margin:0 0 14px;font-size:13.5px;">${escapeHtml(error.message)}</p>
+                    <button class="btn btn-outline btn-sm" type="button" id="retry-feed-btn">Try Again</button>`;
+                el.donationsGrid.append(errBox);
+                errBox.querySelector("#retry-feed-btn").addEventListener("click", loadDonations);
+            }
         }
     }
 
@@ -390,6 +410,7 @@
     async function loadNgos() {
         try {
             const ngos = await api("/api/ngos");
+            hasLoadedNgos = true;
             el.ngoGrid.replaceChildren();
 
             if (!Array.isArray(ngos) || !ngos.length) {
@@ -410,25 +431,15 @@
                 `;
                 el.ngoGrid.append(card);
             });
-        } catch {
-            el.ngoGrid.innerHTML = `
-                <article class="ngo-card">
-                    <div class="ngo-card-top">
-                        <h3>Community Food Share</h3>
-                        <span class="badge badge-veg">Verified NGO</span>
-                    </div>
-                    <p class="ngo-meta">Coordinator: Avery Patel</p>
-                    <p class="ngo-meta">Area: 20 Hope Avenue</p>
-                </article>
-                <article class="ngo-card">
-                    <div class="ngo-card-top">
-                        <h3>Helping Hands</h3>
-                        <span class="badge badge-veg">Verified NGO</span>
-                    </div>
-                    <p class="ngo-meta">Coordinator: Jordan Lee</p>
-                    <p class="ngo-meta">Area: 5 Garden Lane</p>
-                </article>
-            `;
+        } catch (error) {
+            if (!hasLoadedNgos) {
+                el.ngoGrid.replaceChildren();
+                const errBox = document.createElement("div");
+                errBox.className = "error-state";
+                errBox.innerHTML = `<p style="margin:0 0 8px;font-weight:700;">Could not load registered NGO partners.</p>
+                    <p style="margin:0;font-size:13.5px;">${escapeHtml(error.message)}</p>`;
+                el.ngoGrid.append(errBox);
+            }
         }
     }
 
@@ -488,11 +499,13 @@
         el.navLogoutBtn.addEventListener("click", async () => {
             try {
                 await api("/api/auth/logout", { method: "POST" });
+                setFeedBanner("Signed out successfully.", "success");
+            } catch (error) {
+                setFeedBanner(`Signed out locally (server error: ${error.message}).`, "error");
             } finally {
                 currentUser = null;
                 localStorage.removeItem(STORAGE_KEY);
                 renderAuthNav();
-                setFeedBanner("Signed out successfully.", "success");
             }
         });
 

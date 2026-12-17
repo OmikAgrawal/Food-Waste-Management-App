@@ -513,6 +513,11 @@ select {
     color: var(--ink-500);
 }
 
+.stats-meta.error {
+    color: var(--danger-ink);
+    font-weight: 600;
+}
+
 /* ==================== Shared Section Headers ==================== */
 .section-block {
     padding: 28px 0 36px;
@@ -739,6 +744,16 @@ select {
     color: var(--amber-ink);
 }
 
+.badge-status-accepted {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.badge-status-collected {
+    background: #e2e8f0;
+    color: #334155;
+}
+
 .donation-card-foot {
     display: flex;
     align-items: center;
@@ -788,6 +803,16 @@ select {
     border: 1px dashed var(--border-strong);
     border-radius: var(--radius-md);
     color: var(--ink-500);
+}
+
+.error-state {
+    grid-column: 1 / -1;
+    padding: 28px 24px;
+    text-align: center;
+    background: #fef3f2;
+    border: 1px solid #f7c0bc;
+    border-radius: var(--radius-md);
+    color: var(--danger-ink);
 }
 
 /* ==================== NGO Network & About Us ==================== */

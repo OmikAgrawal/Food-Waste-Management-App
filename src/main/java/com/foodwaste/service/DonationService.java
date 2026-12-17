@@ -42,10 +42,10 @@ public class DonationService {
 
         Donation donation = new Donation();
         donation.setDonor(donor);
-        donation.setFoodName(request.foodName());
+        donation.setFoodName(request.foodName().trim());
         donation.setFoodType(request.foodType());
         donation.setQuantityKg(request.quantityKg());
-        donation.setPickupLocation(request.pickupLocation());
+        donation.setPickupLocation(request.pickupLocation().trim());
         donation.setExpiryTime(request.expiryTime());
         donation.setStatus(DonationStatus.AVAILABLE);
         return DonationResponse.from(donationRepository.save(donation));
@@ -88,9 +88,13 @@ public class DonationService {
 
     @Transactional
     public CollectionRequestResponse requestCollection(Long donationId, Long ngoId) {
-        Donation donation = findDonation(donationId);
+        Donation donation = donationRepository.findByIdForUpdate(donationId)
+                .orElseThrow(() -> new NotFoundException("Donation " + donationId + " was not found"));
         if (donation.getStatus() != DonationStatus.AVAILABLE) {
             throw new ConflictException("Only available donations can be requested");
+        }
+        if (collectionRequestRepository.existsByDonation_IdAndRequestStatus(donationId, RequestStatus.PENDING)) {
+            throw new ConflictException("This donation already has a pending pickup request");
         }
         if (!donation.getExpiryTime().isAfter(LocalDateTime.now())) {
             throw new ConflictException("This donation has expired");
@@ -171,9 +175,15 @@ public class DonationService {
                 .toList();
         return new DonationStatistics(
                 requests.size(),
-                requests.stream().mapToDouble(request -> request.getDonation().getQuantityKg()).sum(),
+                requests.stream().mapToDouble(request -> {
+                    Double qty = request.getDonation().getQuantityKg();
+                    return qty != null ? qty : 0.0;
+                }).sum(),
                 collected.size(),
-                collected.stream().mapToDouble(request -> request.getDonation().getQuantityKg()).sum(),
+                collected.stream().mapToDouble(request -> {
+                    Double qty = request.getDonation().getQuantityKg();
+                    return qty != null ? qty : 0.0;
+                }).sum(),
                 ngoRepository.count(),
                 donorRepository.count()
         );
@@ -198,6 +208,9 @@ public class DonationService {
         if (nextStatus == DonationStatus.ACCEPTED) {
             if (donation.getStatus() != DonationStatus.REQUESTED) {
                 throw new ConflictException("Only a requested donation can be accepted");
+            }
+            if (!donation.getExpiryTime().isAfter(LocalDateTime.now())) {
+                throw new ConflictException("This donation has expired and cannot be accepted");
             }
             CollectionRequest request = findRequest(donation, RequestStatus.PENDING);
             request.setRequestStatus(RequestStatus.ACCEPTED);

@@ -32,13 +32,14 @@ public class AuthService {
 
     @Transactional
     public User register(RegisterRequest request) {
-        if (userRepository.existsByEmailIgnoreCase(request.email())) {
+        String normalizedEmail = request.email().trim().toLowerCase(Locale.ROOT);
+        if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
             throw new ConflictException("An account with this email already exists");
         }
 
         User user = new User();
         user.setName(request.name().trim());
-        user.setEmail(request.email().trim().toLowerCase(Locale.ROOT));
+        user.setEmail(normalizedEmail);
         user.setPassword(request.password());
         user.setRole(request.role());
         user.setPhone(request.phone().trim());
@@ -48,7 +49,9 @@ public class AuthService {
         if (user.getRole() == Role.DONOR) {
             Donor donor = donorRepository.findByEmailIgnoreCase(user.getEmail()).orElseGet(Donor::new);
             donor.setName(user.getName());
-            donor.setOrganizationType(OrganizationType.RESTAURANT);
+            if (donor.getOrganizationType() == null) {
+                donor.setOrganizationType(OrganizationType.RESTAURANT);
+            }
             donor.setPhone(user.getPhone());
             donor.setEmail(user.getEmail());
             donor.setAddress(user.getAddress());

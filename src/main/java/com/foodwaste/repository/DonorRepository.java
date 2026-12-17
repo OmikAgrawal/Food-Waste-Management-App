@@ -8,4 +8,5 @@ import java.util.Optional;
 public interface DonorRepository extends JpaRepository<Donor, Long> {
     Optional<Donor> findByUser_Id(Long userId);
     Optional<Donor> findByEmailIgnoreCase(String email);
+    boolean existsByEmailIgnoreCase(String email);
 }

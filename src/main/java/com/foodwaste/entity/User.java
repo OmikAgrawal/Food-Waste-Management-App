@@ -1,5 +1,6 @@
 package com.foodwaste.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 @Entity
@@ -16,6 +17,7 @@ public class User {
     private String email;
 
     // Plain-text passwords are used only to keep this hackathon demo simple. Do not use in production.
+    @JsonIgnore
     @Column(nullable = false, length = 255)
     private String password;
 

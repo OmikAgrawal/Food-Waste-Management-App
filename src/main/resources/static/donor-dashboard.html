@@ -99,11 +99,36 @@
 
     document.querySelector("#logout").addEventListener("click", async () => {
         try { await api("/api/auth/logout", { method: "POST" }); }
+        catch { /* ignore network errors during logout */ }
         finally {
             localStorage.removeItem("foodshareUser");
             window.location.replace("index.html");
         }
     });
+
+    function normalizeDateTime(value) {
+        if (!value) return value;
+        return value.length === 16 ? `${value}:00` : value;
+    }
+
+    function formatLabel(value) {
+        if (!value) return "";
+        return String(value).replace(/_/g, " ").toLowerCase().replace(/\b\w/g, ch => ch.toUpperCase());
+    }
+
+    function formatDateTime(value) {
+        if (!value) return "Unknown time";
+        const parsed = new Date(value);
+        return Number.isNaN(parsed.getTime()) ? String(value) : parsed.toLocaleString();
+    }
+
+    function setMinExpiry() {
+        const input = document.querySelector('#donation-form [name="expiryTime"]');
+        if (!input) return;
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset() + 1);
+        input.min = now.toISOString().slice(0, 16);
+    }
 
     // FIXED DONATION SUBMISSION
     document.querySelector("#donation-form").addEventListener("submit", async event => {
@@ -114,8 +139,15 @@
         const submitButton = form.querySelector("button");
 
         const data = Object.fromEntries(new FormData(form).entries());
+        data.foodName = data.foodName.trim();
+        data.pickupLocation = data.pickupLocation.trim();
         data.quantityKg = Number(data.quantityKg);
-        data.expiryTime = `${data.expiryTime}:00`;
+        data.expiryTime = normalizeDateTime(data.expiryTime);
+
+        if (!Number.isFinite(data.quantityKg) || data.quantityKg <= 0) {
+            message("post-message", "Quantity must be greater than 0 kg.", true);
+            return;
+        }
 
         // Prevent multiple submissions
         submitButton.disabled = true;
@@ -131,13 +163,14 @@
 
             // Use the saved form reference instead of event.currentTarget
             form.reset();
+            setMinExpiry();
 
             message(
                 "post-message",
                 `Success! ${donation.foodName} posted successfully and is available for pickup.`
             );
 
-            await loadStats();
+            await Promise.all([loadRequests(), loadStats()]);
 
         } catch (error) {
             message("post-message", error.message, true);
@@ -147,14 +180,19 @@
         }
     });
 
-    async function updateStatus(donationId, status) {
+    async function updateStatus(donationId, status, actionsContainer) {
+        const buttons = actionsContainer ? [...actionsContainer.querySelectorAll("button")] : [];
+        buttons.forEach(btn => { btn.disabled = true; });
         try {
             await api(`/api/donations/${donationId}/status`, {
                 method: "PUT", body: JSON.stringify({ status })
             });
-            message("requests-message", `Donation ${donationId} updated: ${status.toLowerCase()}.`);
+            message("requests-message", `Donation ${donationId} updated: ${formatLabel(status)}.`);
             await Promise.all([loadRequests(), loadStats()]);
-        } catch (error) { message("requests-message", error.message, true); }
+        } catch (error) {
+            message("requests-message", error.message, true);
+            buttons.forEach(btn => { btn.disabled = false; });
+        }
     }
 
     async function loadRequests() {
@@ -162,36 +200,43 @@
         try {
             const requests = await api("/api/donations/requests/incoming");
             list.replaceChildren();
-            if (!requests.length) {
+            if (!Array.isArray(requests) || !requests.length) {
                 list.innerHTML = '<p class="empty">No NGO requests yet.</p>';
                 return;
             }
             requests.forEach(request => {
                 const row = document.createElement("article");
                 row.className = "row";
-                row.innerHTML = `<strong>${escapeHtml(request.foodName)}</strong> · ${request.quantityKg} kg
-                    <p>NGO: ${escapeHtml(request.ngoName)} · Requested ${new Date(request.requestedAt).toLocaleString()}</p>
-                    <p>Request status: ${request.requestStatus} · Donation: ${request.donationStatus || ""}</p>`;
+                const qty = Number(request.quantityKg);
+                const qtyText = Number.isFinite(qty) ? qty.toFixed(qty % 1 === 0 ? 0 : 1) : "0";
+                row.innerHTML = `<strong>${escapeHtml(request.foodName)}</strong> · ${qtyText} kg
+                    <p>NGO: ${escapeHtml(request.ngoName)} · Requested ${escapeHtml(formatDateTime(request.requestedAt))}</p>
+                    <p>Request status: ${escapeHtml(formatLabel(request.requestStatus))} · Donation: ${escapeHtml(formatLabel(request.donationStatus || ""))}</p>`;
                 const actions = document.createElement("div");
                 actions.className = "actions";
                 if (request.requestStatus === "PENDING") {
-                    actions.append(actionButton("Accept", "ACCEPTED", request.donationId, "primary"));
-                    actions.append(actionButton("Reject", "REJECTED", request.donationId, "danger"));
+                    actions.append(actionButton("Accept", "ACCEPTED", request.donationId, "primary", actions));
+                    actions.append(actionButton("Reject", "REJECTED", request.donationId, "danger", actions));
                 } else if (request.requestStatus === "ACCEPTED") {
-                    actions.append(actionButton("Mark collected", "COLLECTED", request.donationId, "primary"));
+                    actions.append(actionButton("Mark collected", "COLLECTED", request.donationId, "primary", actions));
                 }
                 row.append(actions);
                 list.append(row);
             });
-        } catch (error) { message("requests-message", error.message, true); }
+        } catch (error) {
+            if (!list.children.length) {
+                list.innerHTML = `<p class="error">Unable to load incoming requests right now.</p>`;
+            }
+            message("requests-message", error.message, true);
+        }
     }
 
-    function actionButton(label, status, donationId, style = "") {
+    function actionButton(label, status, donationId, style = "", actionsContainer = null) {
         const button = document.createElement("button");
         button.type = "button";
         button.textContent = label;
         button.className = style;
-        button.addEventListener("click", () => updateStatus(donationId, status));
+        button.addEventListener("click", () => updateStatus(donationId, status, actionsContainer));
         return button;
     }
 
@@ -199,9 +244,10 @@
         try {
             const stats = await api("/api/donations/statistics");
             document.querySelector("#total-count").textContent = stats.totalDonationsCount;
-            document.querySelector("#total-quantity").textContent = Number(stats.totalQuantityKg).toFixed(1);
+            document.querySelector("#total-quantity").textContent = Number(stats.totalQuantityKg || 0).toFixed(1);
             document.querySelector("#collected-count").textContent = stats.collectedDonationsCount;
-            document.querySelector("#collected-quantity").textContent = Number(stats.collectedQuantityKg).toFixed(1);
+            document.querySelector("#collected-quantity").textContent = Number(stats.collectedQuantityKg || 0).toFixed(1);
+            message("stats-message", "");
         } catch (error) { message("stats-message", error.message, true); }
     }
 
@@ -211,6 +257,7 @@
         return span.innerHTML;
     }
 
+    setMinExpiry();
     loadRequests();
     loadStats();
 </script>

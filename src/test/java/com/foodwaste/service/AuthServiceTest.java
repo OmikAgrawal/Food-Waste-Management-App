@@ -13,7 +13,9 @@ import org.springframework.mock.web.MockHttpSession;
 
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -42,5 +44,19 @@ class AuthServiceTest {
         session.setAttribute(AuthService.USER_ID, 7L);
 
         assertThrows(ForbiddenException.class, () -> authService.requireRole(session, Role.DONOR));
+    }
+
+    @Test
+    void findSignedInReturnsEmptyWhenAnonymousAndUserWhenLoggedIn() {
+        assertTrue(authService.findSignedIn(new MockHttpSession()).isEmpty());
+
+        User donor = new User();
+        donor.setId(5L);
+        donor.setRole(Role.DONOR);
+        when(userRepository.findById(5L)).thenReturn(Optional.of(donor));
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute(AuthService.USER_ID, 5L);
+
+        assertEquals(5L, authService.findSignedIn(session).orElseThrow().getId());
     }
 }

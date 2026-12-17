@@ -31,9 +31,9 @@ public class DonationController {
     }
 
     @GetMapping("/available")
-    public List<DonationResponse> getAvailableDonations(HttpSession session) {
-        authService.requireRole(session, Role.NGO);
-        return donationService.findAvailableDonations();
+    public List<DonationResponse> getAvailableDonations(
+            @RequestParam(defaultValue = "false") boolean includeRequested) {
+        return donationService.findAvailableDonations(includeRequested);
     }
 
     @PostMapping("/{id}/request")
@@ -52,7 +52,12 @@ public class DonationController {
     }
 
     @GetMapping("/statistics")
-    public DonationStatistics getStatistics(HttpSession session) {
+    public DonationStatistics getStatistics(
+            HttpSession session,
+            @RequestParam(required = false) String scope) {
+        if ("global".equalsIgnoreCase(scope) || session.getAttribute(AuthService.USER_ID) == null) {
+            return donationService.getStatistics();
+        }
         var user = authService.requireSignedIn(session);
         if (user.getRole() == Role.DONOR) {
             return donationService.getDonorStatistics(authService.requireDonorId(user));
